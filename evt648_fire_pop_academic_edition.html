@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVT648 FIRE POP! — Academic Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #FFF7ED 0%, #FFFBEB 45%, #FEF2F2 100%);
+      color: #18181B;
+      overflow-x: hidden;
+    }
+    .font-arcade {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .pop-card {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .pop-card:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.012);
+      box-shadow: 0 12px 24px -8px rgba(234, 88, 12, 0.24);
+    }
+    .pop-card:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-3deg); }
+      75% { transform: rotate(3deg); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.25s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.18); opacity: 0.45; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP ACADEMIC & ARCADE HUD BAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-orange-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Brand & Academic Course Tag -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 text-white flex items-center justify-center text-xl shadow-md shrink-0">
+          🔥
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-arcade text-lg sm:text-xl font-bold tracking-tight text-zinc-900">
+              EVT648 FIRE POP! <span class="text-xs sm:text-sm font-sans font-extrabold text-orange-600">— Academic Edition</span>
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              EVT648/671/678
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 font-semibold">
+            Fire Prevention &amp; Emergency Response • MADANI Workforce
+          </p>
+        </div>
+      </div>
+
+      <!-- Telemetry Counters + GDD & Sound Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div class="px-2.5 py-1.5 rounded-2xl bg-orange-50 border border-orange-200 flex items-center gap-1.5">
+          <span class="text-[11px] font-extrabold text-orange-700">PTS</span>
+          <span id="hud-score" class="font-arcade text-sm sm:text-base font-bold text-zinc-900 font-mono-num">0</span>
+          <span id="hud-streak" class="px-1.5 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-mono-num font-bold">x1</span>
+        </div>
+
+        <div class="px-2.5 py-1.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-1">
+          <span class="text-[11px] font-extrabold text-rose-700">LIVES</span>
+          <span id="hud-lives" class="text-xs sm:text-sm font-mono-num font-bold">❤️❤️❤️</span>
+        </div>
+
+        <div class="px-2.5 py-1.5 rounded-2xl bg-zinc-900 text-white flex items-center gap-1">
+          <span class="text-[11px]">⏱️</span>
+          <span id="hud-timer" class="font-mono-num text-xs sm:text-sm font-bold text-amber-300">90s</span>
+        </div>
+
+        <button
+          id="btn-cheatsheet"
+          onclick="toggleDrawer(true)"
+          class="px-3 py-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>📘</span>
+          <span>GDD &amp; Pitch</span>
+        </button>
+
+        <button
+          id="btn-mute"
+          onclick="toggleMute()"
+          aria-label="Toggle Sound"
+          class="w-9 h-9 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm flex items-center justify-center border border-amber-300 transition cursor-pointer"
+        >
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- ROUND & SMOKE/HEAT STRIP -->
+    <div class="bg-zinc-900 text-white px-3 sm:px-5 py-2">
+      <div class="max-w-6xl mx-auto flex items-center gap-3">
+        <div id="hud-round-badge" class="text-[11px] font-mono-num font-bold px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-200 border border-orange-400/30 shrink-0">
+          READY • 3 ROUNDS
+        </div>
+        <div class="flex items-center gap-1.5 text-xs font-extrabold shrink-0">
+          <span>🌡️</span>
+          <span class="text-amber-300 hidden sm:inline">SMOKE &amp; HEAT:</span>
+          <span id="heat-pct" class="font-mono-num text-white">12%</span>
+        </div>
+        <div class="flex-1 h-2.5 rounded-full bg-zinc-800 overflow-hidden border border-zinc-700">
+          <div
+            id="heat-bar"
+            class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-red-600 transition-all duration-300 rounded-full"
+            style="width: 12%"
+          ></div>
+        </div>
+        <button
+          onclick="restartMission(true)"
+          class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 cursor-pointer shrink-0"
+        >
+          ↻ Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST POPUP BANNER -->
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- MAIN ACADEMIC GAME CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- 1. START SCREEN -->
+    <section id="screen-start" class="space-y-5 animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-orange-200 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-900 text-xs font-extrabold border border-orange-200">
+              <span>🎓</span>
+              <span>E-Gaming for Safer Industries: Interactive Learning for a MADANI Workforce</span>
+            </div>
+            <h2 class="font-arcade text-3xl sm:text-4xl font-bold text-zinc-900 leading-tight">
+              EVT648 FIRE POP! <span class="text-orange-600">— Academic Edition</span>
+            </h2>
+            <p class="text-sm sm:text-base font-semibold text-zinc-600 leading-relaxed">
+              Fire Prevention &amp; Emergency Response — MADANI Workforce. Audit workshop hazards using the Fire Triangle, select Class A–D extinguishers with P-A-S-S and emergency actions, and execute safe evacuation &amp; ERP protocols.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+            <button
+              onclick="startMission()"
+              class="px-7 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-arcade text-lg font-bold shadow-lg cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>🚀</span>
+              <span>Start Mission</span>
+            </button>
+            <button
+              onclick="toggleDrawer(true)"
+              class="px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 font-bold text-sm cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>📘</span>
+              <span>View GDD &amp; Pitch</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-ICON ROUND SUMMARY -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-orange-100">
+          <div class="p-4 rounded-2xl bg-orange-50/80 border-2 border-orange-200 flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-xs">
+              🔍
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-orange-700 uppercase">Round 1 • Hazard Audit</div>
+              <div class="font-arcade text-base font-bold text-zinc-900">Fire Triangle &amp; Traps</div>
+              <p class="text-xs font-medium text-zinc-600 mt-0.5">
+                Inspect an SVG workshop cutaway and verify Fire Triangle elements &amp; prevention controls.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-red-50/80 border-2 border-red-200 flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-red-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-xs">
+              🧯
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-red-700 uppercase">Round 2 • Extinguish &amp; PASS</div>
+              <div class="font-arcade text-base font-bold text-zinc-900">Classes A–D, PASS &amp; ERP</div>
+              <p class="text-xs font-medium text-zinc-600 mt-0.5">
+                Match extinguisher agents to Classes A, B, C, or D, complete P-A-S-S, and trigger emergency response.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border-2 border-emerald-200 flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-xs">
+              🚨
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-emerald-700 uppercase">Round 3 • Evacuate &amp; ERP</div>
+              <div class="font-arcade text-base font-bold text-zinc-900">6×6 Floorplan &amp; Assembly</div>
+              <p class="text-xs font-medium text-zinc-600 mt-0.5">
+                Navigate smoke and fire doors on a 6×6 grid, avoid lifts, verify ERP checkpoints, and reach Assembly.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ROUND 1: HAZARD AUDIT (FIRE TRIANGLE & FUEL/IGNITION/OXYGEN TRAPS) -->
+    <section id="screen-r1" class="hidden space-y-4 animate-pop">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-orange-200 shadow-md space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-900 text-xs font-extrabold">
+              ROUND 1: HAZARD AUDIT • FIRE TRIANGLE &amp; PREVENTION CONTROLS
+            </span>
+            <h2 class="font-arcade text-xl sm:text-2xl font-bold text-zinc-900 mt-1">
+              Workshop Cutaway Hazard Inspection
+            </h2>
+          </div>
+          <div class="text-right font-mono-num">
+            <div class="text-[11px] font-bold text-zinc-500">HAZARDS AUDITED</div>
+            <div id="r1-progress" class="font-arcade text-xl font-bold text-orange-600">0 / 4</div>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-zinc-600">
+          Click flashing <span class="text-red-600 font-extrabold">hazard hotspots</span> on the workshop diagram to run a quick academic check on the <strong>Fire Triangle</strong> (Fuel, Ignition/Heat, Oxygen) and control rules. Avoid false-alarming on safe items!
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Interactive SVG Industrial Workshop Cutaway -->
+          <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-2.5 border-2 border-slate-700 shadow-inner">
+            <svg id="workshop-svg" viewBox="0 0 640 360" class="w-full h-auto rounded-xl select-none" role="img" aria-label="Industrial Workshop Cutaway">
+              <!-- Wall & Floor -->
+              <rect x="0" y="0" width="640" height="255" fill="#1E293B" />
+              <rect x="0" y="255" width="640" height="105" fill="#334155" />
+              <line x1="0" y1="255" x2="640" y2="255" stroke="#475569" stroke-width="3" />
+
+              <!-- Ventilation / Oxygen Duct -->
+              <rect x="60" y="22" width="210" height="24" rx="4" fill="#475569" stroke="#94A3B8" stroke-width="1.5" />
+              <text x="165" y="38" fill="#E2E8F0" font-size="11" font-weight="bold" text-anchor="middle">AIR / OXYGEN VENTILATION</text>
+
+              <!-- Safe Item 1: Inspected Fire Extinguisher Cabinet -->
+              <g id="svg-safe-ext" onclick="clickSafeWorkshopItem('ext')" class="cursor-pointer">
+                <rect x="42" y="135" width="44" height="72" rx="6" fill="#065F46" stroke="#34D399" stroke-width="2" />
+                <text x="64" y="168" fill="#ECFDF5" font-size="18" text-anchor="middle">🧯</text>
+                <text x="64" y="192" fill="#A7F3D0" font-size="9" font-weight="bold" text-anchor="middle">SAFE TAG</text>
+              </g>
+
+              <!-- Safe Item 2: Clear Safety Goggles & Apron Rack -->
+              <g id="svg-safe-ppe" onclick="clickSafeWorkshopItem('ppe')" class="cursor-pointer">
+                <rect x="305" y="150" width="68" height="58" rx="6" fill="#1E3A8A" stroke="#60A5FA" stroke-width="2" />
+                <text x="339" y="178" fill="#EFF6FF" font-size="17" text-anchor="middle">🥽</text>
+                <text x="339" y="197" fill="#BFDBFE" font-size="9" font-weight="bold" text-anchor="middle">PPE RACK</text>
+              </g>
+
+              <!-- HAZARD 1: Overloaded Multi-Plug (Ignition / Electrical Heat) -->
+              <g id="hs-plug" onclick="openHazardCheck('plug')" class="cursor-pointer">
+                <circle cx="155" cy="185" r="28" fill="#EF4444" fill-opacity="0.22" class="pulse-ring" />
+                <rect x="132" y="165" width="46" height="36" rx="6" fill="#7F1D1D" stroke="#F87171" stroke-width="2.5" />
+                <text x="155" y="188" fill="#FEF2F2" font-size="17" text-anchor="middle">🔌</text>
+                <text x="155" y="216" fill="#FCA5A5" font-size="10" font-weight="bold" text-anchor="middle">MULTI-PLUG</text>
+              </g>
+
+              <!-- HAZARD 2: Oily Rags / Class B Flammable Fuel -->
+              <g id="hs-rags" onclick="openHazardCheck('rags')" class="cursor-pointer">
+                <circle cx="245" cy="278" r="28" fill="#F59E0B" fill-opacity="0.24" class="pulse-ring" />
+                <ellipse cx="245" cy="278" rx="25" ry="16" fill="#78350F" stroke="#FBBF24" stroke-width="2.5" />
+                <text x="245" y="283" fill="#FFFBEB" font-size="16" text-anchor="middle">🛢️</text>
+                <text x="245" y="308" fill="#FDE68A" font-size="10" font-weight="bold" text-anchor="middle">OILY RAGS</text>
+              </g>
+
+              <!-- HAZARD 3: Blocked Fire Exit / Egress Obstruction -->
+              <g id="hs-exit" onclick="openHazardCheck('exit')" class="cursor-pointer">
+                <circle cx="555" cy="185" r="30" fill="#EF4444" fill-opacity="0.24" class="pulse-ring" />
+                <rect x="525" y="120" width="60" height="105" rx="6" fill="#14532D" stroke="#4ADE80" stroke-width="2" />
+                <text x="555" y="142" fill="#BBF7D0" font-size="10" font-weight="bold" text-anchor="middle">EXIT</text>
+                <rect x="530" y="168" width="50" height="52" rx="4" fill="#92400E" stroke="#FCD34D" stroke-width="2" />
+                <text x="555" y="199" fill="#FEF3C7" font-size="16" text-anchor="middle">📦</text>
+                <text x="555" y="238" fill="#FCA5A5" font-size="10" font-weight="bold" text-anchor="middle">BLOCKED EGRESS</text>
+              </g>
+
+              <!-- HAZARD 4: Compressed LPG Cylinder Near Heat -->
+              <g id="hs-lpg" onclick="openHazardCheck('lpg')" class="cursor-pointer">
+                <circle cx="435" cy="272" r="28" fill="#EF4444" fill-opacity="0.22" class="pulse-ring" />
+                <rect x="418" y="242" width="34" height="54" rx="10" fill="#991B1B" stroke="#FCA5A5" stroke-width="2.5" />
+                <text x="435" y="274" fill="#FFFFFF" font-size="16" text-anchor="middle">🔥</text>
+                <text x="435" y="310" fill="#FCA5A5" font-size="10" font-weight="bold" text-anchor="middle">LPG CYLINDER</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Academic Mini-Check Panel -->
+          <div class="lg:col-span-5 bg-amber-50/70 rounded-2xl p-4 border-2 border-amber-200 space-y-3 min-h-[280px] flex flex-col justify-between">
+            <div id="r1-check-idle" class="space-y-2 my-auto text-center py-4">
+              <div class="text-3xl">📋</div>
+              <div class="font-arcade text-base font-bold text-zinc-900">Academic Mini-Check Ready</div>
+              <p class="text-xs font-semibold text-zinc-600">
+                Select any flashing hazard on the workshop floorplan to identify its Fire Triangle role and prevention control.
+              </p>
+            </div>
+
+            <div id="r1-check-active" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="r1-q-tag" class="px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-extrabold">HAZARD CHECK</span>
+                <span id="r1-q-title" class="font-arcade text-sm font-bold text-zinc-900"></span>
+              </div>
+              <p id="r1-q-prompt" class="text-xs sm:text-sm font-extrabold text-zinc-800"></p>
+              <div id="r1-q-options" class="space-y-2"></div>
+              <div id="r1-q-feedback" class="hidden p-2.5 rounded-xl text-xs font-bold"></div>
+            </div>
+
+            <div class="pt-2 border-t border-amber-200 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-zinc-600">Audit all 4 hazards to advance</span>
+              <button
+                id="r1-next-btn"
+                onclick="goToRound2()"
+                disabled
+                class="px-4 py-2 rounded-xl font-arcade text-sm font-bold transition bg-zinc-200 text-zinc-400 cursor-not-allowed"
+              >
+                Round 2 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ROUND 2: EXTINGUISH & PASS (FIRE CLASSES A/B/C/D + PASS + EMERGENCY RESPONSE) -->
+    <section id="screen-r2" class="hidden space-y-4 animate-pop">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-orange-200 shadow-md space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-900 text-xs font-extrabold">
+              ROUND 2: EXTINGUISH &amp; PASS • CLASSES A–D, PASS &amp; EMERGENCY RESPONSE
+            </span>
+            <h2 id="r2-scenario-title" class="font-arcade text-xl sm:text-2xl font-bold text-zinc-900 mt-1">
+              Energized Switchgear Arc (Class C)
+            </h2>
+          </div>
+          <span id="r2-wave-badge" class="px-3 py-1 rounded-full bg-zinc-900 text-white font-mono-num text-xs font-bold">
+            SCENARIO 1 OF 3
+          </span>
+        </div>
+
+        <!-- Visual Fire & Suppression Meter -->
+        <div class="p-4 rounded-2xl bg-slate-900 text-white border-2 border-slate-700 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 flex items-center gap-3">
+            <div id="r2-flame-icon" class="w-16 h-16 rounded-2xl bg-red-500/20 border border-red-400/40 flex items-center justify-center text-4xl shrink-0">
+              ⚡🔥
+            </div>
+            <div>
+              <div id="r2-class-pill" class="inline-block px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-mono-num font-bold">
+                CLASS C — ELECTRICAL
+              </div>
+              <p id="r2-scenario-desc" class="text-xs sm:text-sm font-semibold text-slate-200 mt-1"></p>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 space-y-2">
+            <div class="flex items-center justify-between text-xs font-mono-num font-bold">
+              <span class="text-sky-300">SUPPRESSION &amp; PASS PROGRESS</span>
+              <span id="r2-spray-pct" class="text-white">0%</span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-800 overflow-hidden border border-slate-600">
+              <div
+                id="r2-spray-bar"
+                class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 transition-all duration-300"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-300 font-semibold">
+              <span id="r2-ext-status">1. Select matching extinguisher class</span>
+              <span id="r2-erp-status">2. PASS + Emergency Action</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Extinguisher Class Selection -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Step A — Select Matching Extinguisher Agent</div>
+          <div id="r2-ext-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Step 2: PASS Sequence -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Step B — Execute P-A-S-S Sequence</span>
+            <span id="r2-pass-label" class="text-xs font-mono-num font-bold text-orange-600">0 / 4 Steps</span>
+          </div>
+          <div id="r2-pass-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Step 3: Emergency Response Action -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Step C — Emergency Response Protocol (ERP)</div>
+          <p id="r2-erp-prompt" class="text-xs sm:text-sm font-bold text-zinc-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5"></p>
+          <div id="r2-erp-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button
+            id="r2-next-btn"
+            onclick="advanceRound2()"
+            disabled
+            class="px-6 py-3 rounded-2xl font-arcade text-base font-bold transition bg-zinc-200 text-zinc-400 cursor-not-allowed"
+          >
+            Next Scenario →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ROUND 3: EVACUATE & ERP (6x6 INDUSTRIAL FLOORPLAN GRID) -->
+    <section id="screen-r3" class="hidden space-y-4 animate-pop">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 border-2 border-orange-200 shadow-md space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">
+              ROUND 3: EVACUATE &amp; ERP • 6×6 FLOORPLAN &amp; ASSEMBLY
+            </span>
+            <h2 class="font-arcade text-xl sm:text-2xl font-bold text-zinc-900 mt-1">
+              Navigate Smoke, Verify ERP &amp; Reach Assembly
+            </h2>
+          </div>
+          <div class="text-right font-mono-num">
+            <div class="text-[11px] font-bold text-zinc-500">ERP CHECKPOINTS</div>
+            <div id="r3-erp-count" class="font-arcade text-xl font-bold text-emerald-700">0 / 2</div>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm font-semibold text-zinc-600">
+          Move with <strong>Arrow Keys / WASD</strong> or <strong>click adjacent tiles</strong>. Stay low from smoke, avoid fire/lift traps, hit both <strong>ERP checkpoints</strong> (Fire Door &amp; Headcount/ERT), and reach <strong>Assembly (🏁)</strong>!
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- 6x6 Floorplan Grid -->
+          <div class="lg:col-span-7 flex flex-col items-center gap-3">
+            <div id="r3-grid" class="grid grid-cols-6 gap-1.5 sm:gap-2 w-full max-w-[440px] p-3 rounded-2xl bg-slate-900 border-2 border-slate-700"></div>
+
+            <!-- Touch / Quick Directional Pad -->
+            <div class="flex items-center gap-2">
+              <button onclick="movePlayer(-1, 0)" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-orange-100 border border-zinc-300 font-bold text-xs cursor-pointer">← Left</button>
+              <button onclick="movePlayer(0, -1)" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-orange-100 border border-zinc-300 font-bold text-xs cursor-pointer">↑ Up</button>
+              <button onclick="movePlayer(0, 1)" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-orange-100 border border-zinc-300 font-bold text-xs cursor-pointer">↓ Down</button>
+              <button onclick="movePlayer(1, 0)" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-orange-100 border border-zinc-300 font-bold text-xs cursor-pointer">Right →</button>
+            </div>
+          </div>
+
+          <!-- Legend & Live ERP Guidance -->
+          <div class="lg:col-span-5 bg-emerald-50/70 rounded-2xl p-4 border-2 border-emerald-200 space-y-3">
+            <div class="font-arcade text-sm font-bold text-zinc-900">Floorplan Key &amp; ERP Rules</div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+              <div class="p-2 rounded-xl bg-white border border-zinc-200 flex items-center gap-2"><span>👷</span><span>You (Worker)</span></div>
+              <div class="p-2 rounded-xl bg-white border border-zinc-200 flex items-center gap-2"><span>🔥</span><span>Fire Hazard</span></div>
+              <div class="p-2 rounded-xl bg-white border border-zinc-200 flex items-center gap-2"><span>💨</span><span>Dense Smoke</span></div>
+              <div class="p-2 rounded-xl bg-white border border-zinc-200 flex items-center gap-2"><span>🛗</span><span>Lift (Avoid!)</span></div>
+              <div class="p-2 rounded-xl bg-white border border-zinc-200 flex items-center gap-2"><span>🚪</span><span>ERP Check</span></div>
+              <div class="p-2 rounded-xl bg-white border border-zinc-200 flex items-center gap-2"><span>🏁</span><span>Assembly Point</span></div>
+            </div>
+
+            <div id="r3-status-box" class="p-3 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-zinc-800">
+              Complete both ERP checkpoints (🚪) before entering the Assembly Point (🏁).
+            </div>
+
+            <button
+              id="r3-finish-btn"
+              onclick="completeMission()"
+              disabled
+              class="w-full py-3 rounded-2xl font-arcade text-base font-bold transition bg-zinc-200 text-zinc-400 cursor-not-allowed"
+            >
+              Finish Evacuation &amp; Debrief →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. END SCREEN & ACADEMIC DEBRIEF -->
+    <section id="screen-end" class="hidden space-y-4 animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-orange-300 shadow-lg space-y-6">
+        <div class="text-center space-y-2">
+          <div id="end-icon" class="text-5xl">🏆</div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">
+            EVT648 ACADEMIC DEBRIEF • MADANI SAFETY ASSESSMENT
+          </span>
+          <h2 id="end-title" class="font-arcade text-2xl sm:text-3xl font-bold text-zinc-900">
+            MADANI Fire Safety Scholar!
+          </h2>
+          <p id="end-subtitle" class="text-xs sm:text-sm font-semibold text-zinc-600 max-w-2xl mx-auto"></p>
+        </div>
+
+        <!-- Score Summary Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-center">
+            <div class="text-[11px] font-extrabold text-orange-700">FINAL SCORE</div>
+            <div id="end-score" class="font-arcade text-2xl font-bold text-zinc-900 font-mono-num">0</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+            <div class="text-[11px] font-extrabold text-amber-800">OVERALL ACCURACY</div>
+            <div id="end-accuracy" class="font-arcade text-2xl font-bold text-zinc-900 font-mono-num">0%</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+            <div class="text-[11px] font-extrabold text-rose-700">MAX STREAK</div>
+            <div id="end-streak" class="font-arcade text-2xl font-bold text-zinc-900 font-mono-num">x1</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-[11px] font-extrabold text-emerald-800">TIME LEFT</div>
+            <div id="end-time" class="font-arcade text-2xl font-bold text-zinc-900 font-mono-num">0s</div>
+          </div>
+        </div>
+
+        <!-- Domain Mastery Breakdown -->
+        <div class="space-y-3">
+          <div class="font-arcade text-base font-bold text-zinc-900">Competency Mastery Breakdown</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>1. Hazard ID (Fire Triangle)</span>
+                <span id="m-r1-pct" class="font-mono-num text-orange-700">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div id="m-r1-bar" class="h-full bg-orange-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="m-r1-note" class="text-[11px] font-semibold text-zinc-600"></p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>2. Extinguisher &amp; PASS</span>
+                <span id="m-r2-pct" class="font-mono-num text-red-700">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div id="m-r2-bar" class="h-full bg-red-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="m-r2-note" class="text-[11px] font-semibold text-zinc-600"></p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span>3. Evacuation &amp; ERP</span>
+                <span id="m-r3-pct" class="font-mono-num text-emerald-700">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div id="m-r3-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="m-r3-note" class="text-[11px] font-semibold text-zinc-600"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Earned MADANI Safety Badges -->
+        <div class="space-y-2">
+          <div class="font-arcade text-base font-bold text-zinc-900">Earned MADANI Safety Badges</div>
+          <div id="end-badges" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button
+            onclick="restartMission(false)"
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-arcade text-base font-bold shadow-md cursor-pointer"
+          >
+            Play Again 🔄
+          </button>
+          <button
+            onclick="toggleDrawer(true)"
+            class="px-6 py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-arcade text-base font-bold cursor-pointer"
+          >
+            Open GDD &amp; Pitch 📘
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 6. GDD & 10-12 MINUTE PRESENTATION MODAL -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto border-2 border-orange-300 shadow-2xl p-5 sm:p-6 space-y-4 animate-pop">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+        <div>
+          <span class="text-xs font-extrabold text-orange-600 uppercase">EVT648/671/678 • Game Design Document &amp; Presentation Guide</span>
+          <h3 class="font-arcade text-xl sm:text-2xl font-bold text-zinc-900">EVT648 FIRE POP! — Academic Edition GDD &amp; Pitch</h3>
+        </div>
+        <button
+          onclick="toggleDrawer(false)"
+          class="w-9 h-9 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 space-y-1">
+          <div class="font-extrabold text-orange-950">1. Game Title &amp; Description</div>
+          <p><strong>EVT648 FIRE POP! — Academic Edition</strong> is an interactive industrial fire safety serious game aligned with <em>“E-Gaming for Safer Industries: Interactive Learning for a MADANI Workforce.”</em></p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+          <div class="font-extrabold text-amber-950">2. Learning Objectives &amp; Target Audience</div>
+          <p>Designed for OSH/Industrial Safety undergraduates (EVT648/671/678) and MADANI industrial trainees to apply Fire Triangle controls, Class A–D selection, P-A-S-S, and ERP evacuation.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 space-y-1">
+          <div class="font-extrabold text-red-950">3. Gameplay Mechanics &amp; UI Flow</div>
+          <p>Start Screen → <strong>R1</strong> SVG Hazard Audit + Fire Triangle check → <strong>R2</strong> Class A–D + P-A-S-S + ERP action → <strong>R3</strong> 6×6 Smoke/ERP Grid → Academic Debrief with accuracy &amp; badges.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-1">
+          <div class="font-extrabold text-sky-950">4. Safety Topics Covered</div>
+          <p>Fire Triangle (Fuel, Ignition/Heat, Oxygen), electrical load &amp; housekeeping controls, Classes A–D extinguishers, P-A-S-S operation, smoke behavior, elevator avoidance, and ERP assembly.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <div class="font-extrabold text-emerald-950">5. Evidence of Educational Impact</div>
+          <p>Tracks per-domain accuracy (Hazard ID, Extinguisher &amp; PASS, Evacuation &amp; ERP), streak/mistake telemetry, and immediate corrective feedback suitable for pre/post-test evaluation.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-1">
+          <div class="font-extrabold text-purple-950">6. UI Mockups &amp; Architecture</div>
+          <p>Single-file HTML5/SVG/JS app with top telemetry HUD, interactive SVG workshop cutaway, suppression meter, 6×6 floorplan grid, and Web Audio feedback with mute toggle.</p>
+        </div>
+      </div>
+
+      <!-- 10–12 Minute Group Presentation Structure -->
+      <div class="p-4 rounded-2xl bg-zinc-900 text-white space-y-2 text-xs sm:text-sm">
+        <div class="font-arcade text-base font-bold text-amber-300">7. 10–12 Minute Group Presentation Guide (3–4 Students)</div>
+        <ul class="list-disc pl-5 space-y-1 text-zinc-200">
+          <li><strong>Minutes 0:00–3:00 (Walkthrough):</strong> Live demo of Start Screen, R1 SVG Hazard Audit, R2 PASS/Class spray, and R3 6×6 Evacuation grid.</li>
+          <li><strong>Minutes 3:00–6:00 (OSH Relevance):</strong> Map mechanics to EVT648 Fire Prevention &amp; Emergency Response and the MADANI workforce theme.</li>
+          <li><strong>Minutes 6:00–8:30 (Strengths &amp; Limitations):</strong> Risk-free practice &amp; instant mastery debrief vs. 2D simulation limits compared to live drills.</li>
+          <li><strong>Minutes 8:30–11:30 (Teaching Implementation):</strong> Use as a flipped-classroom warm-up, lab pre-briefing, or formative quiz before physical extinguisher drills.</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 text-xs">
+        <span class="font-bold text-red-600">⏰ Submission Deadline: On or before 13 December 2026</span>
+        <button
+          onclick="copyAcademicGdd()"
+          class="px-4 py-2 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold cursor-pointer"
+        >
+          📋 Copy GDD &amp; Pitch Summary
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPACT FOOTER -->
+  <footer class="py-3 px-4 text-center text-xs font-semibold text-zinc-500">
+    EVT648 FIRE POP! — Academic Edition • EVT648/671/678 • Deadline: <span class="text-red-600 font-bold">13 December 2026</span>
+  </footer>
+
+  <script>
+    // --- WEB AUDIO SYNTH (ZERO EXTERNAL ASSETS, MUTE SUPPORTED) ---
+    let muted = false;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.09, type = 'triangle', vol = 0.08) {
+      if (muted) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = audioCtx || new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function sfxCorrect() {
+      playTone(640, 0.08, 'triangle', 0.09);
+      setTimeout(() => playTone(960, 0.11, 'triangle', 0.09), 70);
+    }
+
+    function sfxWrong() {
+      playTone(220, 0.15, 'sawtooth', 0.08);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+      showToast(muted ? 'Audio muted' : 'Audio enabled');
+    }
+
+    // --- ACADEMIC CONTENT DATA ---
+    const R1_HAZARDS = {
+      plug: {
+        id: 'plug',
+        title: 'Overloaded Multi-Plug Strip',
+        prompt: 'Which Fire Triangle element & prevention control applies here?',
+        options: [
+          { label: 'Ignition / Heat (Electrical Overload) — Redistribute load & inspect circuits', correct: true },
+          { label: 'Oxygen Supply — Seal the electrical outlet with plastic tape', correct: false }
+        ],
+        explain: 'Overloaded sockets generate excess electrical heat (ignition source); control via load limits and circuit protection.'
+      },
+      rags: {
+        id: 'rags',
+        title: 'Unsealed Solvent-Soaked Oily Rags',
+        prompt: 'How should this Class B hazard be controlled under fire prevention principles?',
+        options: [
+          { label: 'Fuel Source — Store oily rags in self-closing metal safety bins & remove ignition', correct: true },
+          { label: 'Oxygen Source — Blow compressed air over the oily rags to dry them', correct: false }
+        ],
+        explain: 'Flammable/combustible residues act as Fuel; self-closing metal containers limit oxygen & prevent spontaneous/spark ignition.'
+      },
+      exit: {
+        id: 'exit',
+        title: 'Boxes Blocking Marked Fire Exit',
+        prompt: 'Why is stacked stock at a fire exit a critical safety violation?',
+        options: [
+          { label: 'Egress Obstruction — Delays safe escape & increases smoke/heat exposure', correct: true },
+          { label: 'Fuel Reduction — Cardboard boxes absorb smoke during evacuation', correct: false }
+        ],
+        explain: 'Cardboard adds fuel, and blocked egress slows evacuation when visibility and oxygen drop.'
+      },
+      lpg: {
+        id: 'lpg',
+        title: 'Compressed LPG Cylinder Near Heat/Work',
+        prompt: 'What is the primary fire safety control for compressed gas cylinders?',
+        options: [
+          { label: 'Heat & Fuel Risk — Secure upright away from heat sources & open flames', correct: true },
+          { label: 'Oxygen Control — Lay cylinders flat under workbenches', correct: false }
+        ],
+        explain: 'Heat increases internal cylinder pressure and rupture/BLEVE risk; keep cylinders secured upright away from heat.'
+      }
+    };
+
+    const R2_SCENARIOS = [
+      {
+        title: 'Energized Switchgear Arc (Class C)',
+        classBadge: 'CLASS C / ELECTRICAL HAZARD',
+        flameIcon: '⚡🔥',
+        desc: 'Smoke rises from a live 415V motor control panel during shift operation.',
+        correctExt: 'CO₂ Extinguisher',
+        extOptions: [
+          { name: 'Water Jet', tag: 'Class A Only', ok: false, reason: 'Water conducts electricity—severe shock hazard on live equipment.' },
+          { name: 'CO₂ Extinguisher', tag: 'Non-Conductive', ok: true, reason: 'CO₂ displaces oxygen without conducting electricity or leaving wet residue.' },
+          { name: 'Wet Mop', tag: 'Improvised', ok: false, reason: 'Conductive moisture around live conductors risks electrocution.' },
+          { name: 'Metal Sand Scoop', tag: 'Heavy Tool', ok: false, reason: 'Approaching live arc with metal tools risks arc flash & shock.' }
+        ],
+        erpPrompt: 'Alongside using the proper extinguisher, what immediate ERP action is required?',
+        erpOptions: [
+          { label: 'Sound alarm, isolate power if safe & notify ERT/Bomba if fire persists', ok: true, why: 'Alerting others and isolating power/calling ERT prevents escalation.' },
+          { label: 'Keep quiet and finish the production batch first', ok: false, why: 'Delaying alarm and response endangers workers.' }
+        ]
+      },
+      {
+        title: 'Flammable Solvent Spill Fire (Class B)',
+        classBadge: 'CLASS B — FLAMMABLE LIQUID',
+        flameIcon: '🧪🔥',
+        desc: 'A tray of industrial thinner ignites near a mixing bench.',
+        correctExt: 'Dry Powder / Foam',
+        extOptions: [
+          { name: 'Dry Powder / Foam', tag: 'Class B Rated', ok: true, reason: 'Dry chemical interrupts chain reaction; foam blankets vapors.' },
+          { name: 'Plain Water Hose', tag: 'Class A Only', ok: false, reason: 'Solid water stream can splash and spread burning liquid fuel.' },
+          { name: 'Pedestal Fan', tag: 'Airflow', ok: false, reason: 'Fans supply extra oxygen and blow flames toward workers.' },
+          { name: 'Paper Towels', tag: 'Combustible', ok: false, reason: 'Paper adds solid fuel to the fire.' }
+        ],
+        erpPrompt: 'What emergency response step protects nearby staff?',
+        erpOptions: [
+          { label: 'Activate fire alarm & evacuate upwind if flames threaten exit paths', ok: true, why: 'Early alarm and upwind egress keep workers clear of toxic fumes and heat.' },
+          { label: 'Open all doors and windows to fan smoke into corridors', ok: false, why: 'Uncontrolled airflow can intensify fire and smoke spread.' }
+        ]
+      },
+      {
+        title: 'Timber & Packaging Pallet Fire (Class A)',
+        classBadge: 'CLASS A — ORDINARY COMBUSTIBLE',
+        flameIcon: '🪵🔥',
+        desc: 'A small stack of wooden pallets and cartons catches fire in the dispatch bay.',
+        correctExt: 'Water / ABC Powder',
+        extOptions: [
+          { name: 'Water / ABC Powder', tag: 'Class A / Multi', ok: true, reason: 'Water cools below ignition temperature; ABC powder smothers Class A fires.' },
+          { name: 'Class D Metal Powder', tag: 'Metals Only', ok: false, reason: 'Class D agents target combustible metals (e.g., magnesium/sodium).' },
+          { name: 'Ignore Until Break', tag: 'Unsafe Act', ok: false, reason: 'Small Class A fires can rapidly flash over if left unchecked.' },
+          { name: 'Pour Extra Solvent', tag: 'Extreme Hazard', ok: false, reason: 'Adding flammable liquid fuels rapid fire growth.' }
+        ],
+        erpPrompt: 'If the pallet fire grows beyond initial portable extinguisher control, what is the rule?',
+        erpOptions: [
+          { label: 'Retreat, close fire door if safe, evacuate & report to Assembly/ERT', ok: true, why: 'Never fight an expanding fire; evacuate and report via ERP.' },
+          { label: 'Climb back through thick smoke to grab personal bags', ok: false, why: 'Never re-enter a fire zone or delay evacuation for belongings.' }
+        ]
+      }
+    ];
+
+    // 6x6 Grid: 0=floor, 1=fire, 2=smoke, 3=lift, 4=erp1, 5=erp2, 6=assembly
+    const INITIAL_GRID = [
+      [0, 0, 2, 0, 4, 6],
+      [0, 1, 2, 3, 0, 0],
+      [0, 0, 0, 2, 1, 0],
+      [2, 1, 0, 0, 2, 0],
+      [0, 2, 5, 1, 0, 0],
+      [0, 0, 0, 2, 0, 0]
+    ];
+
+    // --- STATE ---
+    const state = {
+      started: false,
+      ended: false,
+      round: 0, // 1, 2, 3
+      score: 0,
+      streak: 1,
+      maxStreak: 1,
+      lives: 3,
+      heat: 12,
+      timeLeft: 90,
+      timerId: null,
+
+      // R1 tracking
+      r1Audited: new Set(),
+      r1CurrentId: null,
+      r1Correct: 0,
+      r1Attempts: 0,
+
+      // R2 tracking
+      r2Idx: 0,
+      r2ExtDone: [false, false, false],
+      r2PassCount: [0, 0, 0],
+      r2ErpDone: [false, false, false],
+      r2Correct: 0,
+      r2Attempts: 0,
+
+      // R3 tracking
+      px: 0,
+      py: 5,
+      erp1Done: false,
+      erp2Done: false,
+      r3Mistakes: 0,
+      r3Wins: 0
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const div = document.createElement('div');
+      div.className = 'px-4 py-2.5 rounded-2xl bg-zinc-900 text-white text-xs sm:text-sm font-bold shadow-lg text-center animate-pop';
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 2300);
+    }
+
+    function showScreen(id) {
+      ['screen-start', 'screen-r1', 'screen-r2', 'screen-r3', 'screen-end'].forEach((s) => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+    }
+
+    function updateHud() {
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-streak').textContent = `x${state.streak}`;
+      document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) || '🖤';
+      document.getElementById('hud-timer').textContent = `${state.timeLeft}s`;
+      document.getElementById('heat-pct').textContent = `${state.heat}%`;
+      document.getElementById('heat-bar').style.width = `${state.heat}%`;
+
+      const badge = document.getElementById('hud-round-badge');
+      if (state.ended) badge.textContent = 'DEBRIEF COMPLETE';
+      else if (state.round === 1) badge.textContent = 'R1: HAZARD AUDIT';
+      else if (state.round === 2) badge.textContent = 'R2: EXTINGUISH & PASS';
+      else if (state.round === 3) badge.textContent = 'R3: EVACUATE & ERP';
+      else badge.textContent = 'READY • 3 ROUNDS';
+    }
+
+    function awardPoints(base) {
+      const gained = Math.round(base * state.streak);
+      state.score += gained;
+      state.streak = Math.min(5, state.streak + 1);
+      state.maxStreak = Math.max(state.maxStreak, state.streak);
+      sfxCorrect();
+      updateHud();
+      return gained;
+    }
+
+    function penalizePlayer(heatDelta, toastMsg, domain = 'r1') {
+      state.heat = Math.min(100, state.heat + heatDelta);
+      state.streak = 1;
+      if (domain === 'r1') state.r1Attempts += 1;
+      if (domain === 'r2') state.r2Attempts += 1;
+      if (domain === 'r3') state.r3Mistakes += 1;
+
+      if (state.heat >= 85) {
+        state.lives = Math.max(0, state.lives - 1);
+        state.heat = 40;
+      }
+      sfxWrong();
+      updateHud();
+      showToast(toastMsg);
+
+      if (state.lives <= 0 && !state.ended) {
+        completeMission(false);
+      }
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (!state.started || state.ended) return;
+        state.timeLeft = Math.max(0, state.timeLeft - 1);
+        updateHud();
+        if (state.timeLeft <= 0) {
+          completeMission(false);
+        }
+      }, 1000);
+    }
+
+    function startMission() {
+      state.started = true;
+      state.ended = false;
+      state.round = 1;
+      updateHud();
+      showScreen('screen-r1');
+      renderRound1();
+      startTimer();
+      showToast('Round 1: Audit all 4 workshop hazards!');
+    }
+
+    function restartMission(goToStart = false) {
+      clearInterval(state.timerId);
+      state.ended = false;
+      state.score = 0;
+      state.streak = 1;
+      state.maxStreak = 1;
+      state.lives = 3;
+      state.heat = 12;
+      state.timeLeft = 90;
+
+      state.r1Audited = new Set();
+      state.r1CurrentId = null;
+      state.r1Correct = 0;
+      state.r1Attempts = 0;
+
+      state.r2Idx = 0;
+      state.r2ExtDone = [false, false, false];
+      state.r2PassCount = [0, 0, 0];
+      state.r2ErpDone = [false, false, false];
+      state.r2Correct = 0;
+      state.r2Attempts = 0;
+
+      state.px = 0;
+      state.py = 5;
+      state.erp1Done = false;
+      state.erp2Done = false;
+      state.r3Mistakes = 0;
+      state.r3Wins = 0;
+
+      if (goToStart) {
+        state.started = false;
+        state.round = 0;
+        updateHud();
+        showScreen('screen-start');
+      } else {
+        startMission();
+      }
+    }
+
+    // --- ROUND 1: SVG WORKSHOP & ACADEMIC MINI-CHECK ---
+    function renderRound1() {
+      const doneCount = state.r1Audited.size;
+      document.getElementById('r1-progress').textContent = `${doneCount} / 4`;
+
+      Object.keys(R1_HAZARDS).forEach((id) => {
+        const group = document.getElementById(`hs-${id}`);
+        if (!group) return;
+        const done = state.r1Audited.has(id);
+        group.style.opacity = done ? '0.45' : '1';
+      });
+
+      const nextBtn = document.getElementById('r1-next-btn');
+      const ready = doneCount >= 4;
+      nextBtn.disabled = !ready;
+      nextBtn.className = ready
+        ? 'px-4 py-2 rounded-xl font-arcade text-sm font-bold transition bg-orange-600 hover:bg-orange-700 text-white shadow-sm cursor-pointer'
+        : 'px-4 py-2 rounded-xl font-arcade text-sm font-bold transition bg-zinc-200 text-zinc-400 cursor-not-allowed';
+    }
+
+    function clickSafeWorkshopItem(kind) {
+      if (!state.started || state.ended || state.round !== 1) return;
+      const msg =
+        kind === 'ext'
+          ? 'That extinguisher is already inspected & safe—look for red/amber hazards!'
+          : 'PPE rack is neat & compliant—inspect the flashing hazard hotspots!';
+      penalizePlayer(10, `False alarm! +10% Heat (${msg})`, 'r1');
+    }
+
+    function openHazardCheck(id) {
+      if (!state.started || state.ended || state.round !== 1) return;
+      const h = R1_HAZARDS[id];
+      if (!h) return;
+      state.r1CurrentId = id;
+
+      document.getElementById('r1-check-idle').classList.add('hidden');
+      document.getElementById('r1-check-active').classList.remove('hidden');
+      document.getElementById('r1-q-title').textContent = h.title;
+      document.getElementById('r1-q-prompt').textContent = h.prompt;
+
+      const fb = document.getElementById('r1-q-feedback');
+      fb.classList.add('hidden');
+
+      const optsDiv = document.getElementById('r1-q-options');
+      optsDiv.innerHTML = h.options
+        .map(
+          (opt, idx) => `
+          <button
+            onclick="answerHazardCheck('${id}', ${idx})"
+            class="pop-card w-full p-2.5 rounded-xl bg-white hover:bg-orange-50 border-2 border-amber-200 hover:border-orange-500 text-left text-xs font-bold text-zinc-900 cursor-pointer"
+          >
+            ${opt.label}
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function answerHazardCheck(id, optIdx) {
+      const h = R1_HAZARDS[id];
+      const chosen = h.options[optIdx];
+      const fb = document.getElementById('r1-q-feedback');
+      fb.classList.remove('hidden');
+
+      if (chosen.correct) {
+        if (!state.r1Audited.has(id)) {
+          state.r1Audited.add(id);
+          state.r1Correct += 1;
+          state.r1Attempts += 1;
+          const pts = awardPoints(120);
+          fb.className = 'p-2.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-950 border border-emerald-300';
+          fb.textContent = `✓ Verified (+${pts} PTS): ${h.explain}`;
+          showToast(`Hazard verified! +${pts} PTS`);
+        } else {
+          fb.className = 'p-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+          fb.textContent = `Already audited: ${h.explain}`;
+        }
+        renderRound1();
+      } else {
+        fb.className = 'p-2.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-950 border border-rose-300';
+        fb.textContent = `✗ Re-check Fire Triangle / control rule: ${h.explain}`;
+        penalizePlayer(12, 'Incorrect safety rule! +12% Heat', 'r1');
+      }
+    }
+
+    function goToRound2() {
+      if (state.r1Audited.size < 4) return;
+      state.round = 2;
+      updateHud();
+      showScreen('screen-r2');
+      renderRound2();
+      showToast('Round 2: Match Extinguisher Class, P-A-S-S & ERP!');
+    }
+
+    // --- ROUND 2: EXTINGUISH & PASS + EMERGENCY RESPONSE ---
+    function renderRound2() {
+      const sc = R2_SCENARIOS[state.r2Idx];
+      const extOk = state.r2ExtDone[state.r2Idx];
+      const passCnt = state.r2PassCount[state.r2Idx];
+      const erpOk = state.r2ErpDone[state.r2Idx];
+
+      document.getElementById('r2-scenario-title').textContent = sc.title;
+      document.getElementById('r2-wave-badge').textContent = `SCENARIO ${state.r2Idx + 1} OF ${R2_SCENARIOS.length}`;
+      document.getElementById('r2-class-pill').textContent = sc.classBadge;
+      document.getElementById('r2-scenario-desc').textContent = sc.desc;
+
+      const pct = Math.min(100, (extOk ? 25 : 0) + passCnt * 12.5 + (erpOk ? 25 : 0));
+      document.getElementById('r2-spray-pct').textContent = `${Math.round(pct)}%`;
+      document.getElementById('r2-spray-bar').style.width = `${pct}%`;
+      document.getElementById('r2-flame-icon').textContent = pct >= 100 ? '🧯✅' : sc.flameIcon;
+
+      document.getElementById('r2-ext-status').textContent = extOk
+        ? `✓ Agent: ${sc.correctExt}`
+        : '1. Select matching extinguisher class';
+      document.getElementById('r2-erp-status').textContent =
+        passCnt === 4 && erpOk ? '✓ PASS & ERP Complete' : '2. PASS + Emergency Action';
+
+      document.getElementById('r2-ext-grid').innerHTML = sc.extOptions
+        .map(
+          (opt) => `
+          <button
+            onclick="chooseExtinguisher('${opt.name}')"
+            class="pop-card p-3 rounded-2xl border-2 text-left cursor-pointer ${
+              extOk && opt.name === sc.correctExt
+                ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                : 'bg-white hover:bg-orange-50 border-zinc-200 hover:border-orange-400'
+            }"
+          >
+            <div class="text-[10px] font-mono-num font-bold uppercase text-orange-700">${opt.tag}</div>
+            <div class="font-extrabold text-xs sm:text-sm text-zinc-900 mt-0.5">${opt.name}</div>
+          </button>
+        `
+        )
+        .join('');
+
+      const steps = [
+        { letter: 'P', action: 'Pull Pin' },
+        { letter: 'A', action: 'Aim Base' },
+        { letter: 'S', action: 'Squeeze Lever' },
+        { letter: 'S', action: 'Sweep Side' }
+      ];
+      document.getElementById('r2-pass-label').textContent = `${passCnt} / 4 Steps`;
+      // Present in scrambled order so learners actively apply P-A-S-S sequence
+      const scrambled = [1, 3, 0, 2];
+      document.getElementById('r2-pass-grid').innerHTML = scrambled
+        .map((idx) => {
+          const locked = idx < passCnt;
+          return `
+            <button
+              onclick="pressPassStep(${idx})"
+              ${locked ? 'disabled' : ''}
+              class="pop-card p-2.5 rounded-2xl border-2 font-arcade cursor-pointer ${
+                locked
+                  ? 'bg-emerald-500 border-emerald-600 text-white'
+                  : 'bg-amber-50 hover:bg-orange-100 border-amber-300 text-zinc-900'
+              }"
+            >
+              <div class="text-base font-bold">${steps[idx].letter}</div>
+              <div class="text-[11px] font-sans font-bold">${steps[idx].action}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      document.getElementById('r2-erp-prompt').textContent = sc.erpPrompt;
+      document.getElementById('r2-erp-grid').innerHTML = sc.erpOptions
+        .map(
+          (op, i) => `
+          <button
+            onclick="chooseErpAction(${i})"
+            class="pop-card p-3 rounded-2xl border-2 text-left text-xs font-extrabold cursor-pointer ${
+              erpOk && op.ok
+                ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                : 'bg-white hover:bg-amber-50 border-zinc-200 hover:border-amber-400 text-zinc-900'
+            }"
+          >
+            ${op.label}
+          </button>
+        `
+        )
+        .join('');
+
+      const allDone = extOk && passCnt === 4 && erpOk;
+      const nextBtn = document.getElementById('r2-next-btn');
+      nextBtn.disabled = !allDone;
+      nextBtn.textContent = state.r2Idx < R2_SCENARIOS.length - 1 ? 'Next Scenario →' : 'Round 3: Evacuate →';
+      nextBtn.className = allDone
+        ? 'px-6 py-3 rounded-2xl font-arcade text-base font-bold transition bg-orange-600 hover:bg-orange-700 text-white shadow-md cursor-pointer'
+        : 'px-6 py-3 rounded-2xl font-arcade text-base font-bold transition bg-zinc-200 text-zinc-400 cursor-not-allowed';
+    }
+
+    function chooseExtinguisher(name) {
+      if (!state.started || state.ended || state.round !== 2) return;
+      const sc = R2_SCENARIOS[state.r2Idx];
+      const found = sc.extOptions.find((o) => o.name === name);
+      if (name === sc.correctExt) {
+        if (!state.r2ExtDone[state.r2Idx]) {
+          state.r2ExtDone[state.r2Idx] = true;
+          state.r2Correct += 1;
+          state.r2Attempts += 1;
+          const pts = awardPoints(100);
+          showToast(`Right agent! +${pts} PTS`);
+        }
+      } else {
+        penalizePlayer(14, `${found ? found.reason : 'Wrong class!'} (+14% Heat)`, 'r2');
+      }
+      renderRound2();
+    }
+
+    function pressPassStep(idx) {
+      if (!state.started || state.ended || state.round !== 2) return;
+      const expected = state.r2PassCount[state.r2Idx];
+      if (idx === expected) {
+        state.r2PassCount[state.r2Idx] = expected + 1;
+        state.r2Correct += 1;
+        state.r2Attempts += 1;
+        const pts = awardPoints(50);
+        showToast(`PASS step ${expected + 1}/4! +${pts} PTS`);
+      } else {
+        penalizePlayer(10, 'Follow P-A-S-S order: Pull → Aim → Squeeze → Sweep!', 'r2');
+      }
+      renderRound2();
+    }
+
+    function chooseErpAction(opIdx) {
+      if (!state.started || state.ended || state.round !== 2) return;
+      const sc = R2_SCENARIOS[state.r2Idx];
+      const chosen = sc.erpOptions[opIdx];
+      if (chosen.ok) {
+        if (!state.r2ErpDone[state.r2Idx]) {
+          state.r2ErpDone[state.r2Idx] = true;
+          state.r2Correct += 1;
+          state.r2Attempts += 1;
+          const pts = awardPoints(100);
+          showToast(`ERP protocol confirmed! +${pts} PTS`);
+        }
+      } else {
+        penalizePlayer(15, `${chosen.why} (+15% Heat)`, 'r2');
+      }
+      renderRound2();
+    }
+
+    function advanceRound2() {
+      if (state.r2Idx < R2_SCENARIOS.length - 1) {
+        state.r2Idx += 1;
+        renderRound2();
+      } else {
+        state.round = 3;
+        updateHud();
+        showScreen('screen-r3');
+        renderRound3();
+        showToast('Round 3: Hit both ERP checkpoints & reach Assembly!');
+      }
+    }
+
+    // --- ROUND 3: 6x6 EVACUATE & ERP FLOORPLAN ---
+    function renderRound3() {
+      const erpDoneCount = (state.erp1Done ? 1 : 0) + (state.erp2Done ? 1 : 0);
+      document.getElementById('r3-erp-count').textContent = `${erpDoneCount} / 2`;
+
+      const gridEl = document.getElementById('r3-grid');
+      let html = '';
+
+      for (let y = 0; y < 6; y++) {
+        for (let x = 0; x < 6; x++) {
+          const cell = INITIAL_GRID[y][x];
+          const isPlayer = state.px === x && state.py === y;
+          const adjacent = Math.abs(state.px - x) + Math.abs(state.py - y) === 1;
+
+          let icon = '';
+          let bg = 'bg-slate-800 border-slate-700 text-slate-200';
+
+          if (cell === 1) {
+            icon = '🔥';
+            bg = 'bg-red-950/80 border-red-500/60';
+          } else if (cell === 2) {
+            icon = '💨';
+            bg = 'bg-zinc-700/80 border-zinc-500/60';
+          } else if (cell === 3) {
+            icon = '🛗';
+            bg = 'bg-amber-950/80 border-amber-500/60';
+          } else if (cell === 4) {
+            icon = state.erp1Done ? '✅' : '🚪';
+            bg = state.erp1Done ? 'bg-emerald-900/70 border-emerald-400' : 'bg-sky-900/70 border-sky-400';
+          } else if (cell === 5) {
+            icon = state.erp2Done ? '✅' : '🚪';
+            bg = state.erp2Done ? 'bg-emerald-900/70 border-emerald-400' : 'bg-sky-900/70 border-sky-400';
+          } else if (cell === 6) {
+            icon = '🏁';
+            bg = 'bg-emerald-800/80 border-emerald-400';
+          }
+
+          if (isPlayer) {
+            icon = '👷';
+            bg = 'bg-orange-500 border-amber-200 ring-2 ring-amber-300';
+          } else if (adjacent) {
+            bg += ' hover:border-orange-400 cursor-pointer';
+          }
+
+          html += `
+            <button
+              onclick="clickGridCell(${x}, ${y})"
+              class="aspect-square rounded-xl border flex items-center justify-center text-lg sm:text-xl font-bold transition ${bg}"
+              aria-label="Row ${y + 1} Column ${x + 1}"
+            >
+              ${icon}
+            </button>
+          `;
+        }
+      }
+
+      gridEl.innerHTML = html;
+
+      const canFinish = state.erp1Done && state.erp2Done && state.px === 5 && state.py === 0;
+      const statusBox = document.getElementById('r3-status-box');
+      if (!state.erp1Done || !state.erp2Done) {
+        statusBox.textContent = `ERP Checkpoints verified: ${erpDoneCount}/2. Visit both 🚪 ERP doors (close fire door & log headcount) then head to 🏁 Assembly (top-right).`;
+      } else if (!(state.px === 5 && state.py === 0)) {
+        statusBox.textContent = 'Both ERP checkpoints cleared! Now proceed safely to 🏁 Assembly Point at top-right.';
+      } else {
+        statusBox.textContent = '✓ All ERP checkpoints & Assembly reached! Click below to view your academic debrief.';
+      }
+
+      const finBtn = document.getElementById('r3-finish-btn');
+      finBtn.disabled = !canFinish;
+      finBtn.className = canFinish
+        ? 'w-full py-3 rounded-2xl font-arcade text-base font-bold transition bg-emerald-600 hover:bg-emerald-700 text-white shadow-md cursor-pointer'
+        : 'w-full py-3 rounded-2xl font-arcade text-base font-bold transition bg-zinc-200 text-zinc-400 cursor-not-allowed';
+    }
+
+    function clickGridCell(x, y) {
+      if (!state.started || state.ended || state.round !== 3) return;
+      const dx = x - state.px;
+      const dy = y - state.py;
+      if (Math.abs(dx) + Math.abs(dy) === 1) {
+        movePlayer(dx, dy);
+      }
+    }
+
+    function movePlayer(dx, dy) {
+      if (!state.started || state.ended || state.round !== 3) return;
+      const nx = state.px + dx;
+      const ny = state.py + dy;
+      if (nx < 0 || nx >= 6 || ny < 0 || ny >= 6) return;
+
+      const cell = INITIAL_GRID[ny][nx];
+
+      if (cell === 1) {
+        penalizePlayer(20, 'Active fire tile! Retreat & route around flames (+20% Heat)', 'r3');
+        return;
+      }
+      if (cell === 3) {
+        penalizePlayer(20, 'Never use lifts during a fire! Use safe exit routes (+20% Heat)', 'r3');
+        return;
+      }
+
+      state.px = nx;
+      state.py = ny;
+
+      if (cell === 2) {
+        state.heat = Math.min(100, state.heat + 6);
+        showToast('💨 Stay low under smoke! (+6% Heat)');
+      }
+
+      if (cell === 4 && !state.erp1Done) {
+        state.erp1Done = true;
+        state.r3Wins += 1;
+        const pts = awardPoints(130);
+        showToast(`ERP 1: Fire compartment door secured! +${pts} PTS`);
+      }
+
+      if (cell === 5 && !state.erp2Done) {
+        state.erp2Done = true;
+        state.r3Wins += 1;
+        const pts = awardPoints(130);
+        showToast(`ERP 2: Crew headcount & ERT alert logged! +${pts} PTS`);
+      }
+
+      if (cell === 6) {
+        if (state.erp1Done && state.erp2Done) {
+          if (state.r3Wins < 3) {
+            state.r3Wins = 3;
+            const pts = awardPoints(160);
+            showToast(`Assembly Point reached! +${pts} PTS`);
+          }
+        } else {
+          showToast('Complete both 🚪 ERP checkpoints first before finishing at Assembly!');
+        }
+      }
+
+      updateHud();
+      renderRound3();
+    }
+
+    // --- END SCREEN & ACADEMIC DEBRIEF ---
+    function completeMission(survived = true) {
+      clearInterval(state.timerId);
+      state.ended = true;
+      updateHud();
+      showScreen('screen-end');
+
+      const r1Pct = state.r1Attempts > 0 ? Math.min(100, Math.round((state.r1Correct / Math.max(4, state.r1Attempts)) * 100)) : Math.round((state.r1Audited.size / 4) * 100);
+      const r2Pct = state.r2Attempts > 0 ? Math.min(100, Math.round((state.r2Correct / Math.max(12, state.r2Attempts)) * 100)) : 0;
+      const r3TotalSteps = Math.max(1, state.r3Wins + state.r3Mistakes);
+      const r3Pct = Math.max(0, Math.min(100, Math.round((state.r3Wins / r3TotalSteps) * 100)));
+      const overallPct = Math.round((r1Pct + r2Pct + r3Pct) / 3);
+
+      document.getElementById('end-icon').textContent = survived ? '🏆' : '⏱️';
+      document.getElementById('end-title').textContent = survived
+        ? 'MADANI Fire Safety Scholar!'
+        : 'Mission Debrief — Retry for Full Mastery';
+      document.getElementById('end-subtitle').textContent =
+        'Review your competency breakdown across Fire Triangle hazard identification, Class A–D extinguisher & P-A-S-S execution, and ERP evacuation.';
+
+      document.getElementById('end-score').textContent = state.score;
+      document.getElementById('end-accuracy').textContent = `${overallPct}%`;
+      document.getElementById('end-streak').textContent = `x${state.maxStreak}`;
+      document.getElementById('end-time').textContent = `${state.timeLeft}s`;
+
+      document.getElementById('m-r1-pct').textContent = `${r1Pct}%`;
+      document.getElementById('m-r1-bar').style.width = `${r1Pct}%`;
+      document.getElementById('m-r1-note').textContent = `Audited ${state.r1Audited.size}/4 workshop hazards with Fire Triangle & control checks.`;
+
+      document.getElementById('m-r2-pct').textContent = `${r2Pct}%`;
+      document.getElementById('m-r2-bar').style.width = `${r2Pct}%`;
+      document.getElementById('m-r2-note').textContent = `Completed ${state.r2Correct} accurate extinguisher, P-A-S-S & ERP actions.`;
+
+      document.getElementById('m-r3-pct').textContent = `${r3Pct}%`;
+      document.getElementById('m-r3-bar').style.width = `${r3Pct}%`;
+      document.getElementById('m-r3-note').textContent = `ERP checkpoints: ${state.erp1Done && state.erp2Done ? '2/2' : 'Partial'} • Floorplan mistakes: ${state.r3Mistakes}.`;
+
+      const badges = [];
+      if (state.r1Audited.size === 4) badges.push('🔍 Fire Triangle Auditor');
+      if (r2Pct >= 70) badges.push('🧯 PASS & Class Specialist');
+      if (state.erp1Done && state.erp2Done) badges.push('🚨 ERP & Assembly Marshal');
+      if (overallPct >= 80 && survived) badges.push('🏅 MADANI Safety Excellence');
+      if (!badges.length) badges.push('📘 Trainee Responder');
+
+      document.getElementById('end-badges').innerHTML = badges
+        .map(
+          (b) =>
+            `<span class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold">${b}</span>`
+        )
+        .join('');
+    }
+
+    // --- MODAL & CLIPBOARD ---
+    function toggleDrawer(open) {
+      const m = document.getElementById('cheatsheet-modal');
+      if (typeof open === 'boolean') m.classList.toggle('hidden', !open);
+      else m.classList.toggle('hidden');
+    }
+
+    function copyAcademicGdd() {
+      const summary =
+        'EVT648 FIRE POP! — Academic Edition (EVT648/671/678): Fire Prevention & Emergency Response for a MADANI Workforce. R1 Hazard Audit (Fire Triangle & controls), R2 Extinguish & PASS (Classes A-D, PASS, ERP), R3 Evacuate & ERP (6x6 floorplan & assembly), Academic Debrief & Mastery Breakdown. 10-12m Pitch: Walkthrough, OSH Alignment, Strengths/Limitations, Teaching Implementation. Deadline: <= 13 Dec 2026.';
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Academic GDD & Pitch summary copied!');
+      } catch (_) {
+        showToast('Copy not supported in this browser');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Keyboard support for Round 3
+    window.addEventListener('keydown', (e) => {
+      if (!state.started || state.ended || state.round !== 3) return;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        movePlayer(0, -1);
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        movePlayer(0, 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        movePlayer(-1, 0);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        movePlayer(1, 0);
+      }
+    });
+
+    // Initial render
+    updateHud();
+    showScreen('screen-start');
+  </script>
+</body>
+</html>
